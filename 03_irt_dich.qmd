@@ -57,42 +57,36 @@ Developing a high-quality measure of a latent construct requires evidence on how
 Applied researchers most often gather this evidence using factor analysis [for a tutorial on how to do this in R, see @xxx].
 Factor analysis answers important questions: whether the items reflect a common latent variable, how well the model reproduces the observed associations among the items, and how strongly each item is related to the latent variable.
 
-There is, however, an important aspect of measurement that typical applications of factor analysis do not address: how informative the scale is at different levels of the latent variable, that is, how precisely it measures respondents at these levels, and which items are informative in which range.
-One reason for this is that factor analysis is often applied with a linear model that treats item responses as continuous, which implies that measurement precision is the same at all levels of the latent variable.
-Even when researchers use factor-analytic models for categorical data, which could in principle address it, this aspect is rarely examined.
-Item response theory (IRT), a family of models for categorical item responses, puts it at the center of the analysis.^[The most popular IRT models are closely related to factor-analytic models for categorical data [@takaneRelationshipItemResponse1987]. The difference between the two approaches therefore lies less in the statistical models themselves than in how they are used.]
+There is, however, a perspective on measurement that typical applications of factor analysis do not take: how each item behaves across the range of the latent variable. Item response theory (IRT), a family of models for categorical item responses, is built around this perspective. Its central tool is the item response function, which describes the probability of each response to an item as a function of the latent variable.^[The most popular IRT models are closely related to factor-analytic models for categorical data [@takaneRelationshipItemResponse1987]. The difference between the two approaches therefore lies less in the statistical models themselves than in how they are used.] Because these functions place items and respondents on the same scale, IRT shows where on the latent continuum each item is located and in which range it distinguishes well between respondents.
 
-To see why varying informativeness matters, consider a test of mathematical proficiency. Imagine that the test is so difficult that most students score zero and only the scores of the most proficient students vary. The test then provides information only about these students: we can tell how their proficiency differs. About all other students, it provides no information: they all score zero, so we cannot distinguish between them, and they appear to have the same level of proficiency even though their actual proficiency may differ considerably. This is a problem not only for inferences about the distribution of proficiency in the target population but also for estimating associations with other variables: because the scores of a large part of the sample do not vary, they cannot covary with other variables either, which distorts the estimated associations. The issue is not limited to cognitive measures; it applies equally to other kinds of measures, such as attitude scales [@kocConstructingMeasuresSocial2026]. 
+To see why this matters, consider a test of mathematical proficiency. Imagine that the test is so difficult that most students score zero and only the scores of the most proficient students vary. The test then tells us how the proficiency of these students differs, but it provides no information about all other students. They all score zero, so we cannot distinguish between them, and they appear to have the same level of proficiency even though their actual proficiency may differ considerably. This is a problem not only for inferences about the distribution of proficiency in the target population but also for estimating associations with other variables. Because the scores of a large part of the sample do not vary, they cannot covary with other variables either, which distorts the estimated associations. The issue is not limited to cognitive measures; it applies equally to other kinds of measures, such as attitude scales [@kocConstructingMeasuresSocial2026].
 
-Varying informativeness is not the only thing IRT brings into view. Because it places items and respondents on the same scale, a respondent's position on the latent variable can be interpreted in terms of content: which statements they are likely to agree with and which they are not. The same item-level logic extends to further questions that matter in scale development: whether the response categories of items with more than two categories work as intended, whether items function in the same way across groups of respondents (differential item functioning, DIF), and which items to keep when a scale has to be shortened. 
+The problem here is a mismatch between where the items are located and where the respondents are. IRT makes such mismatches visible by showing how informative each item, and the scale as a whole, is at each level of the latent variable. A linear factor model cannot show this, because by treating item responses as continuous it implies that measurement precision is the same at all levels. But varying informativeness is not the only thing the item-level perspective reveals. It also allows a respondent's position on the latent variable to be interpreted in terms of content, that is, which statements they are likely to agree with and which they are not. And the same logic extends to further questions that matter in scale development, such as whether the response categories of items with more than two categories work as intended, whether items function in the same way across groups of respondents (differential item functioning, DIF), and which items to keep when a scale has to be shortened.
 
 In this tutorial, we introduce IRT from the perspective of measure construction and show how IRT-based reasoning guides the researcher through the process of scale development, from item generation to scale validation. We begin by explaining the motivation for IRT and how it differs from classical test theory.
 
 
 ### Motivation for IRT and differences from classical test theory
 
-In the social sciences, the constructs we want to measure, such as attitudes or personality traits, usually cannot be observed directly. We therefore operationalize them using instruments such as scales.
-This creates a gap between two levels: the latent level, at which the constructs of interest are located, and the manifest level, at which we observe responses to items.
-To bridge this gap, we need a description of how the observed responses relate to the latent construct.
-Such a description is called a *psychometric model*.
-
+In the social sciences, the constructs we want to measure, such as attitudes or personality traits, usually cannot be observed directly.
+What we observe instead are people's responses to the items of an instrument, such as a scale.
+These responses are at the manifest level.
+A *psychometric model* links them to the latent level: it describes how the observed responses relate to a latent variable, which we hypothesize to represent the target construct, an assumption that has to be backed by evidence of validity.
 Put simply, a psychometric model describes how likely a given response is, depending on quantities that cannot be observed directly.
-To build such a model, we first need to ask what determines how a person responds to an item.
+So what determines how a person responds to an item?
+
 Two things come to mind:
 
-1.  The person: their level on the latent variable we want to measure
+1. The person: their level on the latent variable
+2. The item: its own properties, which are the same regardless of who answers it
 
-2.  The item: its own properties, which are the same regardless of who answers it
+For example, the more environmentally concerned a person is (the construct we use as a running example throughout this tutorial), the more likely they should be to agree with an item that advocates stronger climate protection measures.
+But how people answer also depends on the item itself, for instance on how clearly it is worded or how difficult it is to agree with.
 
-For example, one would expect that the more environmentally concerned a person is (the construct we use as a running example throughout this tutorial), the more likely they are to agree with an item that advocates stronger climate protection measures.
-At the same time, the characteristics of the item also influence how respondents answer it, such as how clearly it is worded or how difficult it is to agree with.
-
-IRT models both of these influences explicitly.
+IRT models both of these influences explicitly: the first through a person parameter, which is the same for all items a person answers, and the second through item parameters, such as the item difficulty.
 This is the fundamental difference from classical test theory (CTT) [@wilsonConstructingMeasuresItem2023, p. 139].
-CTT is defined at the level of the total score, which it decomposes into a true score and an error, so the properties of the items do not appear in the model.
+Whereas IRT models the response of each person to each item, CTT is defined at the level of the total score, which it decomposes into a true score and an error, so the properties of the items do not appear in the model.
 Item statistics such as difficulty (the proportion of endorsed responses) and item-total correlations can be computed, but they are descriptive and not parameters of the model itself.
-IRT, by contrast, models the response of each person to each item.
-The model contains two kinds of parameters: a person parameter, which describes the person's level on the latent variable and is the same for all items the person answers, and item parameters, which describe the properties of an item, such as its difficulty, and are the same for all persons who answer it.
 
 This difference has several consequences for scale development [for a detailed discussion, see @embretson_item_2025, pp. 10-41].
 First, CTT assigns a single standard error of measurement, derived from the reliability of the scale in a given population, to all scores, whereas in IRT precision varies across the latent variable, as discussed above.
@@ -128,12 +122,10 @@ Instruction: *What do you think about the following statements and questions?*
 In the original scale, all items are answered on a five-point response scale, ranging from *Does not apply at all* (1) to *Fully applies* (5) for the statements (Items 1 to 6) and from *Very unwilling* (1) to *Very willing* (5) for the questions (Items 7 to 9).
 Items 3 and 5 are worded in the opposite direction and were reverse coded, so that higher values indicate more concern on all items.
 
-For this tutorial, we dichotomized the responses.
-Responses above the midpoint (4 or 5) were coded as 1, and responses below the midpoint (1 or 2) were coded as 0.
-Responses at the midpoint (3) were randomly coded as 0 or 1 with equal probability.
-On every item, a response of 1 thus indicates concern.
-We dichotomized the data only because this tutorial covers models for dichotomous responses. In practice, items like these should be analyzed with IRT models for polytomous data, which use all the information in the responses.
-
+Because this tutorial covers models for items with two response categories, we turned the five response categories into two.
+Responses of 4 or 5 became 1, responses of 1 or 2 became 0, and responses of 3 were assigned to 1 or 0 at random, with equal chances.
+A 1 therefore indicates concern on every item.
+Keep in mind that this throws away information: in practice, items like these should be analyzed with IRT models for more than two response categories (polytomous IRT models).
 
 
 ::: {.callout-note appearance="simple"}
@@ -523,7 +515,7 @@ $$ {#eq-rasch}
 
 Both equations describe the same model: solving @eq-rasch-logit for $p_{ni}$ gives @eq-rasch.
 
-#### The Rasch model as a regression model
+#### The Rasch model as a regression model {#sec-rasch-regression}
 Readers who are familiar with regression will recognize the structure of the Rasch model.
 With its two parts, it has the same form as a logistic regression.^[For a treatment of IRT models as regression models, see @boeckEstimationItemResponse2011 and @rijmenNonlinearMixedModel2003.]
 Following @kingUnifyingPoliticalMethodology1998, we call the first part, the distribution of the response (@eq-rasch-bernoulli), the *stochastic component*, because it describes the response as random: even if we knew the probability $p_{ni}$ exactly, we could not say for certain which response we will observe.
@@ -1136,19 +1128,20 @@ Here $d_i$ stands for the residuals of all persons on item $i$, and $d_j$ for th
 
 If local independence holds, we expect the $Q_3$ values of all item pairs to be close to zero.
 The larger the $Q_3$ value of a pair, the more the two items have in common that the Rasch model does not explain.
-This leaves the question of how large $Q_3$ must be before we conclude that local independence is violated.
-A value often used in the literature is .20 [@nasonAnotherLookYens2025]: item pairs with $Q_3$ above .20 are treated as locally dependent.
+When judging a $Q_3$ value, two questions have to be kept apart.
+The first is whether the value is larger than chance alone would produce.
+The second is how strong the dependence is.
+The two answers can differ: with many respondents, a small dependence can be clearly more than chance, and with few respondents, a large value can still be chance.
 
+In practice, both questions are often answered with a single cut-off.
+A value often used in the literature is .20 [@nasonAnotherLookYens2025]: item pairs with $Q_3$ above .20 are treated as locally dependent.
 This cut-off, however, is only a rule of thumb.
 A $Q_3$ value above .20 does not guarantee that local independence is violated, and values below .20 do not guarantee that it holds [e.g., @nasonAnotherLookYens2025].
 $Q_3$ values are also slightly negative on average even when local independence holds, so a value should be judged by how far it lies above the average $Q_3$, not by its distance from zero [@yenEffectsLocalItem1984; @christensenCriticalValuesYens2017].
 
-Beyond that, two questions have to be kept apart.
-The first is whether a value is larger than chance alone would produce.
-No fixed cut-off can answer this, because how large $Q_3$ gets by chance depends on the number of items, the sample size, and the number of response categories.
-A parametric bootstrap can: we simulate many data sets from the fitted Rasch model, in which local independence holds by construction, and see how large $Q_3$ gets there.^[A parametric bootstrap treats the fitted model as if it were true. We use the estimated item parameters and the estimated distribution of $\theta$ to generate new responses for as many persons as there are in our data. In these simulated data sets, $\theta$ is the only thing the items have in common, so local independence holds. We then analyse every simulated data set exactly like the real one: we fit the Rasch model and compute $Q_3$ for all item pairs. Repeating this many times shows which $Q_3$ values occur when the model is true, and we can compare the values from our data with them. The bootstrap is called parametric because the new data are generated from the parameters of the model and not by resampling persons from the observed data.]
-The second question is how strong the dependence is, and this is what the size of the value tells us.
-The two answers can differ: with many respondents, a small dependence can be clearly more than chance, and with few respondents, a large value can still be chance.
+No fixed cut-off can answer the first question, because how large $Q_3$ gets by chance depends on the number of items, the sample size, and the number of response categories.
+A parametric bootstrap can: we simulate many data sets from the fitted Rasch model, in which local independence holds by construction, and see how large $Q_3$ gets there.^[A parametric bootstrap treats the fitted model as if it were true. We use the estimated item parameters and the estimated distribution of $\theta$ to generate new responses for as many persons as there are in our data. In these simulated data sets, $\theta$ is the only thing the items have in common, so local independence holds. We then analyse every simulated data set exactly like the real one: we fit the Rasch model and compute $Q_3$ for all item pairs. Repeating this many times shows which $Q_3$ values occur when the model is true, and we can compare the values from our data with them. The bootstrap is called parametric because the new data are generated from the parameters of the model and not by resampling persons from the observed data [for more on the parametric, or model-based, bootstrap, see @shalizi_adafaepov26, pp. 139--143].]
+The second question is answered by the size of the value itself.
 We show how to answer both questions in the R section below.
 
 ::: {.callout-note appearance="simple"}
@@ -1890,19 +1883,6 @@ Item information is therefore tied to the slope of the ICC.
 The ICC is steepest at its inflection point, and we have learned that the inflection point lies at the item difficulty $\beta$.
 Most of an item's information is accordingly concentrated around its difficulty.
 
-::: {.callout-tip appearance="simple"}
-## Mathematical Background
-
-In the Rasch model, the information of item $i$ at a given value $\theta_n$, written $I_i(\theta_n)$, is the probability of answering the item with a 1 times the probability of answering it with a 0 [@debelakIntroductionRaschModel2022, p. 51; @fischerRaschModelsFoundations1995, p. 55]:
-
-$$\begin{align}
-I_i(\theta_n) &= P(Y_{ni} = 1\mid\theta_n,\beta_i) \cdot P(Y_{ni} = 0 \mid \theta_n,\beta_i)\\
-&= \frac{\exp(\theta_n - \beta_i)}{1 + \exp(\theta_n - \beta_i)} \cdot \frac{1}{1 + \exp(\theta_n - \beta_i)}
-\end{align}$$ {#eq-iteminfo}
-
-This product is also the slope of the ICC at $\theta_n$, which is why the information is high where the ICC is steep.
-:::
-
 If we compute the information $I_i(\theta_n)$ for every possible value of $\theta$ (see @eq-iteminfo) and plot $\theta$ on the x-axis and the information on the y-axis, we obtain the *item information curve* (see @fig-example_item_info).
 
 ::: {#fig-example_item_info}
@@ -2070,6 +2050,136 @@ This reliability is again specific to $\theta$, because the test information is.
 To obtain a single model-based reliability for the whole scale, one could average the reliabilities over all $\theta$ values, weighted by the number of persons at each value [@hoffmanLectureNotesFactor2024].
 @hoffmanLectureNotesFactor2024, however, questions the value of such a summary, since it gives up the very advantage that IRT provides [see also @lordApplicationsItemResponse1980].
 
+
+::: {.callout-tip appearance="simple"}
+## Mathematical Background
+
+In the Rasch model, the information of item $i$ at a given value $\theta_n$, written $I_i(\theta_n)$, is the probability of answering the item with a 1 times the probability of answering it with a 0 [@debelakIntroductionRaschModel2022, p. 51; @fischerRaschModelsFoundations1995, p. 55]:
+
+$$\begin{aligned}
+I_i(\theta_n) &= P(Y_{ni} = 1\mid\theta_n,\beta_i) \cdot P(Y_{ni} = 0 \mid \theta_n,\beta_i)\\
+&= \frac{\exp(\theta_n - \beta_i)}{1 + \exp(\theta_n - \beta_i)} \cdot \frac{1}{1 + \exp(\theta_n - \beta_i)}
+\end{aligned}$$ {#eq-iteminfo}
+
+In the Rasch model, this product is also the slope of the ICC at $\theta_n$, which is why the information is high where the ICC is steep.
+
+Why are item and test information defined in this way?
+Formally, the test information is based on Fisher information, the negative expected second derivative of the log-likelihood with respect to $\theta_n$ [@fischerRaschModelsFoundations1995; @debelakIntroductionRaschModel2022, p. 51]:
+
+$$\begin{aligned}
+I(\theta_n) &= -E\left(\frac{\partial^2 \log P(\mathbf{Y}_n = \mathbf{y}_n \mid \theta_n, \boldsymbol{\beta})}{\partial \theta_n^2}\right)\\ 
+&= \sum_{i=1}^{I} P(Y_{ni} = 1 \mid \theta_n, \beta_i) \cdot P(Y_{ni} = 0 \mid \theta_n, \beta_i)
+\end{aligned}$$ {#eq-fisherinfo}
+
+Let's go through the first line from the inside out.
+$P(\mathbf{Y}_n = \mathbf{y}_n \mid \theta_n, \boldsymbol{\beta})$ is the probability of person $n$'s observed responses to all items, given the person parameter and the item difficulties; the symbols in bold are vectors, so $\mathbf{y}_n$ contains all responses of person $n$, and $\boldsymbol{\beta}$ contains the difficulties of all items.
+Seen as a function of $\theta_n$, this probability is the likelihood, and its logarithm, $\log$, is the log-likelihood.
+The scary-looking symbol $\partial$ simply stands for a derivative.
+It is called a *partial* derivative because the log-likelihood also depends on other quantities, the item difficulties, which are held fixed while we differentiate with respect to $\theta_n$.
+Although the expression is written as a fraction, nothing is divided: the top shows what we differentiate, here the log-likelihood, and the bottom shows the variable we differentiate with respect to, here $\theta_n$.
+The 2 in $\partial^2$ and in $\partial \theta_n^2$ does not mean that anything is squared: it indicates that we differentiate twice, which gives the second derivative.
+The second derivative describes how strongly the log-likelihood is curved: the more strongly it is curved around its maximum, the sharper its peak, and the more precisely the data determine $\theta_n$, as we explain in more detail below.
+Around its maximum, the log-likelihood curves downward, so the second derivative is negative there, and the minus sign makes the information positive.
+Finally, the expectation $E$ deals with the fact that, in general, the second derivative depends on which responses the person actually gave.
+It averages the second derivative over all response patterns that a person at this $\theta_n$ could give, with more probable patterns counting more.
+
+The second line shows that the test information is the sum of the item information in @eq-iteminfo.
+It is a sum because the responses to different items are independent given $\theta_n$: the probability of all responses is then the product of the probabilities of the single responses, so the log-likelihood, its second derivative, and the expected value of that derivative are all sums over items.
+
+To see why the second derivative measures precision, recall what the log-likelihood does.
+It is the logarithm of the probability of the observed data, given certain parameter values. Estimation then asks which parameter values, given the data at hand, maximize this probability, hence the name maximum likelihood.
+For simplicity, imagine that we estimate only one parameter, $\theta_n$.
+For each possible value of $\theta_n$, we could compute the log-likelihood and plot it (@fig-expl-info-2PL).
+The estimate is the value at the peak of this curve.
+
+How precise this estimate is depends on the shape of the peak [@kingUnifyingPoliticalMethodology1998, p.89].
+If the peak is sharp, only values close to the maximum produce a high log-likelihood, so the data clearly favor one value.
+If the peak is broad and flat, many values produce almost the same log-likelihood, so the data do not distinguish well between them.
+A sharp peak means that the log-likelihood rises steeply before the maximum and falls steeply after it, so its slope, the first derivative, changes quickly around the maximum, as the right panel of @fig-expl-info-2PL shows.
+How quickly the slope changes is measured by the second derivative: the larger its absolute value, the sharper the peak and the more precisely the data determine $\theta_n$.
+This is why information is based on the second derivative, and why the standard error is the inverse of the square root of the information, $SE(\theta_n) = 1/\sqrt{I(\theta_n)}$ [@kingUnifyingPoliticalMethodology1998, p.90].
+For a single response to a Rasch item, the second derivative of the log-likelihood equals $-P(Y_{ni} = 1) \cdot P(Y_{ni} = 0)$, whatever the response, which gives @eq-iteminfo.
+
+::: {#fig-example_ICC_test_info}
+```{.tikz}
+%%| width: 80%
+\begin{tikzpicture}[font=\small, >=latex]
+
+% Two log-likelihood functions with the same maximum but different curvature.
+% Near its maximum, a log-likelihood is approximately a parabola:
+% l(theta) = -theta^2 / (2 s^2), where s is the standard error.
+\def\sflat{1.5}    % flat peak: large standard error
+\def\ssharp{0.5}   % sharp peak: small standard error
+\def\tpt{0.75}     % tangents are drawn at -\tpt and +\tpt
+
+% Scale: 0.9 cm per unit of theta, 1.5 cm per unit of log-likelihood
+\def\xs{0.9}
+\def\ys{1.5}
+
+% Colors: the log-likelihood refers to the person parameter, so it is drawn
+% in the person purple; tangents (slopes) in gray
+\colorlet{ll}{violet!60!black}
+\colorlet{lltext}{violet!50!black}
+\colorlet{tan}{gray!55!black}
+\colorlet{tantext}{gray!45!black}
+
+\foreach \s/\title/\shift in {\sflat/Flat peak: less precise/0, \ssharp/Sharp peak: more precise/7.2} {
+\begin{scope}[xshift=\shift cm]
+
+  % Axes (same scale in both panels)
+  \draw[->] (-3.1*\xs,-2.6*\ys) -- (3.3*\xs,-2.6*\ys) node[below right] {$\theta_n$};
+  \draw[->] (-3.1*\xs,-2.6*\ys) -- (-3.1*\xs,0.55*\ys);
+  \foreach \x in {-2,2} {
+    \draw (\x*\xs,-2.6*\ys+0.07) -- (\x*\xs,-2.6*\ys-0.07) node[below] {$\x$};
+  }
+  \node[font=\small\bfseries] at (0,0.85*\ys) {\title};
+
+  % Maximum and the estimate
+  \draw[dashed, ll!60] (0,-2.6*\ys) -- (0,0);
+  \node[below, lltext] at (0,-2.6*\ys-0.07) {$\hat{\theta}_n$};
+
+  % Log-likelihood, clipped to the plotting area
+  \begin{scope}
+    \clip (-3.1*\xs,-2.6*\ys) rectangle (3.3*\xs,0.55*\ys);
+    \draw[thick, ll, domain=-3:3, samples=120, smooth]
+      plot ({\x*\xs}, {\ys*(-\x*\x/(2*\s*\s))});
+
+    % Tangents at -\tpt and +\tpt: their slopes show how quickly the slope changes
+    % (each tangent extends further outward than toward the maximum)
+    \foreach \t/\out/\in in {-\tpt/-1.2/0.5, \tpt/1.2/-0.5} {
+      \pgfmathsetmacro{\l}{-\t*\t/(2*\s*\s)}
+      \pgfmathsetmacro{\m}{-\t/(\s*\s)}
+      \draw[dashed, semithick, tan]
+        ({(\t+\out)*\xs}, {\ys*(\l+\out*\m)}) -- ({(\t+\in)*\xs}, {\ys*(\l+\in*\m)});
+      \fill[tan] (\t*\xs,\l*\ys) circle (1.5pt);
+    }
+  \end{scope}
+  \fill[ll] (0,0) circle (1.7pt);
+
+  % Slope values next to the tangent points, on the outer side of the curve
+  \pgfmathsetmacro{\m}{\tpt/(\s*\s)}
+  \pgfmathsetmacro{\l}{-\tpt*\tpt/(2*\s*\s)}
+  \node[tantext, font=\footnotesize, anchor=south east] at ({-\tpt*\xs-0.05},{\l*\ys+0.05})
+    {$\pgfmathprintnumber[fixed,precision=2]{\m}$};
+  \node[tantext, font=\footnotesize, anchor=south west] at ({\tpt*\xs+0.05},{\l*\ys+0.05})
+    {$-\pgfmathprintnumber[fixed,precision=2]{\m}$};
+
+\end{scope}
+}
+
+% Shared axis label
+\node[rotate=90] at (-3.6*\xs,-1.0*\ys) {Log-likelihood};
+
+\end{tikzpicture}
+```
+
+Log-likelihood functions with a flat (left) and a sharp (right) peak. The dashed lines are tangents, and the numbers give their slopes
+
+:::
+
+:::
+
+
 #### Practical Use of Information
 
 Item and test information are very useful for diagnosticians and in scale development, because they show at a glance how precisely, and in which ranges of $\theta$, our items or our scale measure [see also @deayalaTheoryPracticeItem2022 for an illustration of this point].
@@ -2181,8 +2291,9 @@ In scale development, we can therefore tailor an instrument to the requirements 
 IRT can thus be used to:
 
 1.  **Build or improve scales so that they are informative where we need them**.
-  @lordApplicationsItemResponse1980 [p. 23] suggests working with a target information curve, that is, the test information curve we would like the scale to have.
-  The target follows from the purpose of the scale: it should be high where we need precise measurement.
+  @lordApplicationsItemResponse1980 [p. 23], following @birnbaum1968sufficient, suggests working with a target information curve, that is, the test information curve we would like the scale to have.
+  The target follows from the purpose of the scale.
+  It should be high where we need precise measurement.
   Often this is where the persons we want to measure are located, which we either know from the existing evidence or assume, for example that $\theta$ is normally distributed in the general population, so that the scale should be most informative around the average.
   It can also be a specific point, for example a cut-off above which persons are selected.
   Lord's procedure then works item by item and assumes a pool of items whose information curves are already known.
@@ -2190,9 +2301,10 @@ IRT can thus be used to:
   After each selection, we add up the information of the items chosen so far and compare this curve with the target.
   We continue, going back and replacing earlier choices if necessary, until the area under the target curve is filled well enough.
   For an existing scale, the items it already has are the starting point.
- The development of the ECo scale shows how information curves are used in this way: the item and test information curves of existing instruments for environmental concern showed little information at high levels of environmental concern, and this gap was one motivation for the new scale [@gommHowMeasureEnvironmental2026].
+  The development of the ECo scale shows how information curves are used in this way.
+  The item and test information curves of existing instruments for environmental concern showed little information at high levels of environmental concern, and this gap was one motivation for the new scale [@gommHowMeasureEnvironmental2026].
   In most cases, there is no pool of tested items, and we have to write new ones.
-  The construct map can guide us here: it describes what persons at different levels of the construct are expected to agree with, so we can write items aimed at the level where information is missing.
+  The construct map can guide us here, because it describes what persons at different levels of the construct are expected to agree with, which allows us to write items aimed at the level where information is missing.
   Whether a new item is as difficult as intended only shows once we have collected data and estimated its difficulty, so we usually write more items than we need and select among them afterwards.
 
 
@@ -2382,8 +2494,8 @@ As the dashed lines show, the difference between the two persons' probabilities 
 A larger difference means that the two persons are more likely to give different responses: the probability that Person B answers with a 1 and Person A with a 0 is greater for Item 2 than for Item 1.
 Item 2 therefore discriminates better, and as @deayalaTheoryPracticeItem2022 notes, "the magnitude of the difference in these predicted probabilities is a direct function of the item's $\alpha$" (p. 20).
 
-::: {.callout-tip appearance="simple"}
-## Mathematical Background
+::: {#facl-main  .callout-tip appearance="simple"} 
+## Mathematical Background 
 **Discrimination and item-total correlation**
 
 Note that the discrimination parameter in IRT is also related to the item-total correlation from CTT, which is sometimes also called item discrimination.
@@ -2415,11 +2527,10 @@ Note also that the item-total correlation usually reported in CTT is a point-bis
 
 **Discrimination and factor loadings**
 
-With an intercept and a slope, @eq-2PL-CFA looks like a logistic regression.
-Unlike in an ordinary logistic regression, however, the predictor $\theta_n$ is not observed but latent.
+With an intercept and a slope, @eq-2PL-CFA looks like a logistic regression with a latent predictor (see @sec-rasch-regression).
 If the dependent variable is continuous, that is, if it can take any real value instead of only 0 or 1, a model that predicts it from a latent variable is known as *confirmatory factor analysis* (CFA).
-IRT models apply the same idea to dichotomous responses, so they can be thought of as CFA for categorical responses [@takaneRelationshipItemResponse1987; @hoffmanLectureNotesFactor2024].
-We present only the core idea here, following @hoffmanLectureNotesFactor2024. The [Appendix](#sec-appendix2) explains it step by step.
+IRT models apply the same idea to dichotomous responses, so they can be thought of as CFA for categorical responses [@takaneRelationshipItemResponse1987; @hoffmanLatentTraitMeasurement2024].
+We present only the core idea here, following @hoffmanLatentTraitMeasurement2024. The [Appendix](#sec-appendix2) explains it step by step.
 
 If we write a CFA for dichotomous responses with the logit link, it has exactly the form of @eq-2PL-CFA:
 
@@ -2465,344 +2576,394 @@ The [Appendix](#sec-appendix2) also shows how to convert them [see, also @kamata
 ::: {.callout-note appearance="simple"}
 ## Let's do it in R
 
-To estimate the 2PL model we can also use the `mirt` package [@chalmersMirtMultidimensionalItem2012] and very similar syntax as with the Rasch model.
+We can estimate the 2PL model with the `mirt` package [@chalmersMirtMultidimensionalItem2012], using almost the same code as for the Rasch model.
 
 ```{r}
-# estimate a 2PL model:
-
-eco_2PL <-  mirt(dat_eco_dicho[12:20], 
-                 1, 
-                 itemtype = "2PL",      # <1>
-                 SE = TRUE)
+# Estimate a 2PL model
+eco_2PL <- mirt(dat_eco_dicho[12:20],
+                model = 1,
+                itemtype = "2PL",      # <1>
+                SE = TRUE)
 ```
 
-1.  To estimate the 2PL model we can use the same code as for the Rasch model and just change the value in the `itemtype` argument from "Rasch" to "2PL".
+1.  The only change from the Rasch model is the value of the `itemtype` argument, which is now `"2PL"` instead of `"Rasch"`.
 
-We can use the `print()` function again to get a summary and some general information about our 2PL model with regard to the estimation procedure and the overall model fit.
+As before, `print()` gives us general information about the estimation and the information criteria of the model.
 
 ```{r}
-# get general estimation and fit information about our model:
-
+# General information about the estimation
 print(eco_2PL)
 ```
 
-A detailed description of how to interpret this output was already covered in the Rasch section of the tutorial and can be found there (see @lst-print-rasch).
+We explained this output in detail for the Rasch model (see @lst-print-rasch).
 
-Again we can also do a quick check of convergence by using the `converged` and `secondordertest` variables from our `mirt` object:
+We can also check again whether the estimation was successful.
 
 ```{r}
-# has the estimation algorithm converged?
-eco_2PL@OptimInfo$converged
+# Did the algorithm converge?
+extract.mirt(eco_2PL, "converged")
 
-# has the estimation algorithm found plausible maximum/minimum
-eco_2PL@OptimInfo$secondordertest
+# Are the estimates a maximum of the likelihood?
+extract.mirt(eco_2PL, "secondordertest")
 ```
 
-To inspect the item parameters we use the `coef()` function, as in the Rasch model
+To inspect the item parameters, we use `coef()`, just as for the Rasch model.
 
 ```{r}
-# extract the item-specific parameters from our 2PL model
-
-item_par_eco_2PL <- coef(eco_2PL, IRTpars=TRUE, simplify=TRUE)
+# Item parameters of the 2PL model
+item_par_eco_2PL <- coef(eco_2PL, IRTpars = TRUE, simplify = TRUE)
 
 item_par_eco_2PL
 ```
 
-The output consists of the three sections we are already familiar with.
-Note that, in contrast to the output of the Rasch model, we have now `a` values, which differ from 1.
-This is because the `a` column in the `$items` section contains our $\alpha_i$ parameters.
+The output has the same three sections as before.
+The difference is in the `a` column of the `$items` section, which contains the discriminations $\alpha_i$.
+In the Rasch model, they were all fixed at 1, whereas now each item has its own value.
 
-To extract the person parameters ($\theta_n$) we can use the `fscores()` function.
-Note, that to keep the output short, we are only printing the first six person parameters to the console by using `head()` .
+To get the person parameters ($\theta_n$), we use `fscores()`.
+To keep the output short, we print only the first six values with `head()`.
 
 ```{r}
-# extract the person-specific parameters from our 2PL model
+# Person parameters of the 2PL model
 person_par_eco_2PL <- fscores(eco_2PL)
 
 head(person_par_eco_2PL)
 ```
 
-We've also learned that IRT models are related to confirmatory factor analysis.
-[Wurde das schon eingeführt oben?]{.mark}
-Accordingly we can transform our IRT model parameters into standardized factor loadings (see also [mathematical background -@tip-math-loadings]).
-To do this, we use the `summary()` function.
+We have also seen that IRT models are closely related to confirmatory factor analysis.
+We can therefore also look at the results in the factor-analytic metric, that is, as standardized factor loadings (see @facl-main).
+For this, we use `summary()`.
 
 ```{r}
-# get factor loadings of our 2PL
-
+# Standardized factor loadings of the 2PL model
 loadings_2PL <- summary(eco_2PL)
 ```
 
-The output is a table in which the rows represent the items.
+The output is a table with one row per item.
 
-- The standardized factor loadings are listed under `F1` (= Factor 1).
-
-- The `h2` column contains the communalities, which indicate how much variance the factor explains in each item.
-
-- The `SE.F1` column contains the standard errors.
-
+- `F1` (factor 1) contains the standardized factor loadings.
+- `h2` contains the communalities, the squared loadings, which show how much of the variance of the continuous latent response variable behind each item the factor explains (see the [Appendix](#sec-appendix2)).
+- `SE.F1` contains the standard errors of the loadings.
 - `SS loadings` is the sum of the squared loadings.
+- `Proportion Var` is the average proportion of variance of the latent response variables that the factor explains, that is, `SS loadings` divided by the number of items.
+- `Factor correlations` contains the correlations between the latent factors. Since our model has only one factor, this is a 1 $\times$ 1 matrix whose only element is 1, the correlation of the factor with itself.
 
-- `Proportion Var` is the proportion of variance explained across all items.
+**Visualizations of the 2PL**
 
-- Under `Factor correlations`, we find the correlations between the latent factors.
-  Since our model has only one factor and the correlation of a variable with itself is 1, we logically have a 1 $\times$ 1 matrix here whose elements are 1.
-
-As a proof that these loadings actually correspond to the loadings of a CFA see also the [Appendix](#sec-appendix2).
-
-**Visualizations of the 2PL:**
-
-Also for the ICCs we can use the same functions as with the Rasch model.
-
-Therefore, to plot the ICC of a single item from our scale, we can use the `itemplot()` function.
+For the ICCs, we can use the same functions as for the Rasch model.
+`itemplot()` plots the ICC of a single item.
 
 ```{r}
-# plotting an ICC of a specific item
-
-itemplot(eco_2PL,
-         item = 6,
-         type="trace")
+# ICC of a single item
+itemplot(eco_2PL, item = 6, type = "trace")
 ```
 
-To plot the ICCs of all items at the same time, we can use the `plot()` function.
+`plot()` plots the ICCs of all items.
 
 ```{r}
-# plot all ICCs of a scale
+# ICCs of all items in a single panel
+plot(eco_2PL, type = "trace", theta_lim = c(-5, 5), facet_items = FALSE)
 
-plot(eco_2PL,
-     type="trace",
-     theta_lim=c(-5,5),
-     facet = FALSE)
-
-# plot all ICCs in a grid
-
-plot(eco_2PL, 
-     type="trace", 
-     theta_lim=c(-5,5), 
-     facet = TRUE)
+# ICCs of all items, each in its own panel
+plot(eco_2PL, type = "trace", theta_lim = c(-5, 5), facet_items = TRUE)
 ```
 :::
 
 ### Identifiability in the 2PL
 
-We already learned about the identifiability problem in the Rasch model (see @sec-identi-Rasch).
-The issue of additive indeterminacy also applies to the 2PL model.
-Therefore, we also have to restrict the model to a specific origin to make the model identifiable.
+In the Rasch model, we saw that the scale of $\theta$ has no natural origin, so the model is only identified once we fix one, for example by setting the mean of $\theta$ to 0 (see @sec-identi-Rasch).
+This additive indeterminacy applies to the 2PL as well.
 
-However, in the case of the 2PL model, this is not enough because in addition to additive indeterminacy, there is also multiplicative indeterminacy.
-This means, even if we restrict the model to a certain origin, the model is still not identifiable.
-This is because latent traits also do not have a inherent metric/unit and therefore, the choice of metric is also arbitrary [@lordApplicationsItemResponse1980].
-This aspect comes into play because, in the 2PL model, we now also have the $\alpha$ parameter.
-As a result, it can compensate for the effect of a multiplicative constant (as we can see in the math section).
+The 2PL has a second indeterminacy, though.
+The latent variable has no natural unit either [@lordApplicationsItemResponse1980], and with a discrimination parameter in the model, any change of unit can be compensated.
+If we stretch the $\theta$ scale by some factor, together with the item difficulties, and shrink the discriminations by the same factor, all response probabilities stay exactly the same (see the box below).
+This is called multiplicative indeterminacy.
+Since the data cannot tell these versions of the model apart, we also have to fix the unit of the scale.
+
+In practice, both the origin and the unit are fixed through the distribution of $\theta$, and `mirt` sets its mean to 0 and its variance to 1.
+In the Rasch model, the unit is already fixed because all discriminations equal 1 [@debelakIntroductionRaschModel2022].
+There, the variance of $\theta$ can be estimated instead, which is the variance we saw in the `$cov` section of the Rasch output.
+In the 2PL, the discriminations are estimated, so the variance has to be fixed.
 
 ::: {.callout-tip appearance="simple"}
 ## Mathematical Background
 
-**Multiplicative Indeterminacy** [@debelakIntroductionRaschModel2022; @lordApplicationsItemResponse1980]
+**Multiplicative indeterminacy** [@debelakIntroductionRaschModel2022; @lordApplicationsItemResponse1980]
 
-If we multiply the $\theta_n$ and $\beta_i$ parameters by a constant $c$ and simultaneously divide the discrimination parameter $\alpha_i$ by the same constant $c$, the resulting probabilities that a person will respond to an item with a 1 are the same as for the untransformed parameters $\theta_n$, $\beta_i$ and $\alpha_i$.
+Suppose we multiply all person parameters $\theta_n$ and item difficulties $\beta_i$ by a constant $c \neq 0$ and divide all discriminations $\alpha_i$ by the same constant:
 
 $$\begin{aligned}
-\theta_n' &= \theta_n \cdot c\\
-\beta_i' &= \beta_i \cdot c\\
+\theta_n' &= c \cdot \theta_n\\
+\beta_i' &= c \cdot \beta_i\\
 \alpha_i' &= \frac{\alpha_i}{c}
 \end{aligned}$$
 
-We can again predict the log odds instead of the probability to make the equation clearer:
+On the log-odds scale, the transformed parameters give exactly the same values as the original ones, because the factor $c$ cancels out:
 
-$$\begin{aligned}
-\ln \left(\frac{P(Y_{ni} = 1\mid\theta_n, \beta_i, \alpha_i)}{P(Y_{ni} = 0\mid\theta_n, \beta_i, \alpha_i)} \right) = \alpha_i(\theta_n - \beta_i)\\
-\ln \left(\frac{P(Y_{ni} = 1\mid\theta_n', \beta_i', \alpha_i')}{P(Y_{ni} = 0\mid\theta_n', \beta_i', \alpha_i')} \right) = \alpha_i'(\theta_n' - \beta_i')
-\end{aligned}$$
+$$
+\alpha_i'(\theta_n' - \beta_i') = \frac{\alpha_i}{c}(c \cdot \theta_n - c \cdot \beta_i) = \frac{\alpha_i}{c} \cdot c \cdot (\theta_n - \beta_i) = \alpha_i(\theta_n - \beta_i)
+$$
 
-So let's see if the multiplication of $\theta_n$ and $\beta_i$ can be compensated if we divide the discrimination parameter by the same multiplicative constant, so that the log odds are the same as for the original parameter set.
-
-$$\begin{aligned}
-\ln \left(\frac{P(Y_{ni} = 1\mid\theta_n, \beta_i, \alpha_i)}{P(Y_{ni} = 0\mid\theta_n, \beta_i, \alpha_i)} \right) &= \ln \left(\frac{P(Y_{ni} = 1\mid\theta_n', \beta_i', \alpha_i')}{P(Y_{ni} = 0\mid\theta_n', \beta_i', \alpha_i')} \right)\\
-\alpha_i(\theta_n - \beta_i) &= \alpha_i'(\theta_n' - \beta_i')\\
-&= \frac{\alpha_i}{c}(\theta_n \cdot c - \beta_i \cdot c)\\
-&= \frac{\alpha_i}{c} \cdot c \cdot (\theta_n - \beta_i)\\
-&= \alpha_i \cdot \frac{1}{c} \cdot c \cdot (\theta_n - \beta_i)\\
-&= \alpha_i \cdot \frac{1}{c} \cdot \frac{c}{1} \cdot (\theta_n - \beta_i)\\
-&= \alpha_i \cdot \frac{c}{c} \cdot (\theta_n - \beta_i)\\
-&= \alpha_i \cdot 1 \cdot (\theta_n - \beta_i)\\
-&= \alpha_i (\theta_n - \beta_i)\\
-\end{aligned}$$
+The log-odds, and with them the response probabilities, are therefore the same for every value of $c$.
 :::
-
-We can use the same restrictions as discussed in the Rasch model to make our model identifiable (see @sec-identi-Rasch).
-Note that in the Rasch model the item discrimination $\alpha_i$ of every item is by definition 1, so in the Rasch model the multiplicative indeterminacy is already solved [@debelakIntroductionRaschModel2022].
-
-[Did it even make sense to demonstrate rotation ambiguity for one-dimensional models? Maybe we should cover this in a tutorial on multidimensional models instead?]{.mark}
 
 ### Information in the 2PL
 
 #### Item Information
 
-In the Rasch model we already saw that the slope of the ICC of an item relates to its information and therefore to the precision of an item [see @sec-Information].
-In the 2PL we learned that the $\alpha$ parameter influences the slope of the ICC and therefore $\alpha_i$ also relates to the information of an item.
-The steeper the slope, the better we can distinguish between individuals, the more accurately we measure, and the greater the information we obtain.
-Accordingly, a larger $\alpha$ also leads to more information.
-As a rule of thumb, values of $\alpha$ ranging from 0.8 to 2.5 can be considered as "good" [@deayalaTheoryPracticeItem2022, p. 137].
-However, this statement applies only to the $\theta$ range around the item difficulty $\beta_i$.
-As we have learned, one advantage of IRT over CTT is the fact that it does not assume that an item can measure equally well across the entire $\theta$ continuum.
-Therefore, it must also be noted that a higher $\alpha$ causes the measurement accuracy to be concentrated more strongly within a smaller $\theta$ range.
-Within this range, we measure very accurately and “better”; in return, however, we get less information for the $\theta$ ranges outside this "high precision" range than we would with an item having a lower $\alpha$.
+In the Rasch model, we saw that the slope of an item's ICC is related to its information, and thus to how precisely the item measures (see @sec-Information).
+In the 2PL, the slope of the ICC depends on $\alpha_i$, so $\alpha_i$ is related to the information as well.
+The steeper the slope, the better the item distinguishes between persons, the more precisely it measures, and the more information it provides.
+A larger $\alpha_i$ therefore means more information.
+As a rule of thumb, values of $\alpha$ between 0.8 and 2.5 can be considered "good" [@deayalaTheoryPracticeItem2022, p. 137].
 
-To make this point even clearer, we can use the example from @fig-2PL-expl-discr earlier again.
-In this example, we looked at two similar individuals near the item difficulty and found that the item with the steeper slope—or higher $\alpha$—is better at discriminating, meaning it measures more accurately and contains more information.
-Now let's take two more persons (Person 3 with $\theta_3 = 2.5$ and Person 4 with $\theta_4 = 3$) who are the same distance apart with regard to their $\theta$ scores as Person 1 and 2 in @fig-2PL-expl-discr, but who are farther away from the item difficulty.
-This situation is displayed in @fig-2PL-expl-discr2 .
-For these two new persons we can see that Item 1 actually differentiates better between the two persons than Item 2 although Item 2 has the higher $\alpha_i$.
-We can see this because the red dashed lines are farther apart than the blue ones.
-This means that the differences in the predicted response probabilities for Item 1 are greater than those for Item 2.
-This shows once again that while a higher $\alpha$ can improve measurement accuracy, this improvement is also concentrated within a smaller $\theta$ range.
+This advantage, however, holds only in the range of $\theta$ around the item difficulty $\beta_i$.
+As we have learned, IRT does not assume that an item measures equally well across the whole $\theta$ continuum, and a higher $\alpha$ concentrates the information of an item in a narrower range.
+Within this range, the item measures very precisely.
+Outside it, the item provides less information than an item with a lower $\alpha$ would.
 
-![](03_irt_dich_files/figure-html/Explanation_discrim2_2PL.png){#fig-2PL-expl-discr2}
+To make this clearer, let's return to @fig-2PL-expl-discr.
+There, we looked at two similar persons close to the item difficulty and found that the item with the steeper ICC, that is, the higher $\alpha$, distinguishes better between them.
+Now consider two other persons, Person C with $\theta_C = 3$ and Person D with $\theta_D = 3.5$ (@fig-2PL-discr2-icc).
+They are the same distance apart as Persons A and B, but much farther from the item difficulty.
+For these two persons, Item 1 distinguishes better than Item 2, although Item 2 has the higher $\alpha$.
+The dashed lines for Item 1 are farther apart than those for Item 2, so the difference between the two persons' response probabilities is larger for Item 1.
+Item 2 has already reached its upper flat range, where both persons are almost certain to answer with a 1.
 
-Note also that now the ICCs of the different items are no longer parallel to each other.
-This means that the ICCs of different items can cross each other, illustrating that the property of specific objectivity does not hold anymore in the 2PL.
-We have already discussed this scenario in @fig-ICC_spec_obj_2PL.
+@fig-2PL-discr2-info shows the same in terms of information.
+The information curve of Item 2 is high and narrow, whereas that of Item 1 is low and wide.
+Around the item difficulty, Item 2 provides far more information, but the two curves cross at about $\theta = \pm 2.7$, and at the locations of Persons C and D, Item 1 provides (marginally) more.
+This shows again that a higher $\alpha$ improves measurement precision only within a narrower range of $\theta$.
+
+::: {#fig-2PL-expl-discr2 layout-ncol=1}
+
+::: {#fig-2PL-discr2-icc}
+```{.tikz}
+%%| width: 80%
+\begin{tikzpicture}[font=\small, >=latex]
+
+% Same bounding box as the other ICC figures, so they are scaled identically
+\path[use as bounding box] (-7.2,-1.25) rectangle (6.1,6.9);
+
+% Scale: 1 cm per unit of theta, 6 cm for probabilities from 0 to 1
+\def\xs{1}
+\def\ys{6}
+
+% Item parameters and person locations (change the values here)
+\def\aone{0.5}   % Item 1: discrimination
+\def\bone{0}     % Item 1: difficulty
+\def\atwo{1.5}   % Item 2: discrimination
+\def\btwo{0}     % Item 2: difficulty
+\def\tA{3}       % Person C
+\def\tB{3.5}     % Person D
+
+% Colors as in the other two-item figures
+\colorlet{itemone}{teal!50!black}
+\colorlet{itemonetext}{teal!40!black}
+\colorlet{itemtwo}{orange!80!black}
+\colorlet{itemtwotext}{orange!65!black}
+\colorlet{person}{violet!60!black}
+\colorlet{persontext}{violet!50!black}
+
+% Axes
+\draw[->] (-5.2*\xs,0) -- (5.4*\xs,0) node[below right] {$\theta$};
+\draw[->] (-5.2*\xs,0) -- (-5.2*\xs,1.1*\ys);
+\foreach \x in {-4,-2,0,2,4} {
+  \draw (\x*\xs,0.08) -- (\x*\xs,-0.08) node[below] {$\x$};
+}
+\foreach \y/\lab in {0/0, 0.25/0.25, 0.5/0.5, 0.75/0.75, 1/1} {
+  \draw (-5.2*\xs+0.08,\y*\ys) -- (-5.2*\xs-0.08,\y*\ys) node[left] {$\lab$};
+}
+\node[rotate=90] at (-6.6*\xs,0.5*\ys) {$P(Y_{ni} = 1)$};
+
+% Reading lines: vertical for the persons, horizontal for the items
+\foreach \t in {\tA,\tB} {
+  \pgfmathsetmacro{\pone}{1/(1+exp(-\aone*(\t-\bone)))}
+  \pgfmathsetmacro{\ptwo}{1/(1+exp(-\atwo*(\t-\btwo)))}
+  \pgfmathsetmacro{\pmax}{max(\pone,\ptwo)}
+  \draw[dashed, semithick, person] (\t*\xs,0) -- (\t*\xs,\pmax*\ys);
+  \draw[dashed, semithick, itemone] (-5.2*\xs,\pone*\ys) -- (\t*\xs,\pone*\ys);
+  \draw[dashed, semithick, itemtwo] (-5.2*\xs,\ptwo*\ys) -- (\t*\xs,\ptwo*\ys);
+}
+
+% Item characteristic curves
+\draw[thick, itemone, domain=-5:5, samples=120, smooth]
+  plot ({\x*\xs}, {\ys/(1+exp(-\aone*(\x-\bone)))});
+\draw[thick, itemtwo, domain=-5:5, samples=120, smooth]
+  plot ({\x*\xs}, {\ys/(1+exp(-\atwo*(\x-\btwo)))});
+
+% Points where the reading lines meet the curves
+\foreach \t in {\tA,\tB} {
+  \pgfmathsetmacro{\pone}{1/(1+exp(-\aone*(\t-\bone)))}
+  \pgfmathsetmacro{\ptwo}{1/(1+exp(-\atwo*(\t-\btwo)))}
+  \fill[itemone] (\t*\xs,\pone*\ys) circle (1.6pt);
+  \fill[itemtwo] (\t*\xs,\ptwo*\ys) circle (1.6pt);
+}
+
+% Labels for the curves and the persons
+\node[itemonetext, anchor=south west] at (-4.9*\xs,1.65) {Item 1 ($\alpha_1 = \aone$)};
+\node[itemtwotext, anchor=south east] at (0.9*\xs,{0.86*\ys}) {Item 2 ($\alpha_2 = \atwo$)};
+\node[persontext, below] at (\tA*\xs,-0.5) {C};
+\node[persontext, below] at (\tB*\xs,-0.5) {D};
+
+\end{tikzpicture}
+```
+Item characteristic curves.
+:::
+
+::: {#fig-2PL-discr2-info}
+```{.tikz}
+%%| width: 80%
+\begin{tikzpicture}[font=\small, >=latex]
+
+% Same bounding box as the other ICC figures, so they are scaled identically
+\path[use as bounding box] (-7.2,-1.25) rectangle (6.1,6.9);
+
+% Scale: 1 cm per unit of theta, 10 cm per unit of information
+\def\xs{1}
+\def\ys{10}
+
+% Item parameters and person locations (as in the ICC figure)
+\def\aone{0.5}   % Item 1: discrimination
+\def\bone{0}     % Item 1: difficulty
+\def\atwo{1.5}   % Item 2: discrimination
+\def\btwo{0}     % Item 2: difficulty
+\def\tA{3}       % Person C
+\def\tB{3.5}     % Person D
+
+% Item information in the 2PL: alpha^2 * P * (1 - P)
+\tikzset{declare function={
+  info(\t,\a,\b) = \a*\a/((1+exp(-\a*(\t-\b)))*(1+exp(\a*(\t-\b))));
+}}
+
+% Colors as in the other two-item figures
+\colorlet{itemone}{teal!50!black}
+\colorlet{itemonetext}{teal!40!black}
+\colorlet{itemtwo}{orange!80!black}
+\colorlet{itemtwotext}{orange!65!black}
+\colorlet{person}{violet!60!black}
+\colorlet{persontext}{violet!50!black}
+
+% Axes
+\draw[->] (-5.2*\xs,0) -- (5.4*\xs,0) node[below right] {$\theta$};
+\draw[->] (-5.2*\xs,0) -- (-5.2*\xs,0.66*\ys);
+\foreach \x in {-4,-2,0,2,4} {
+  \draw (\x*\xs,0.08) -- (\x*\xs,-0.08) node[below] {$\x$};
+}
+\foreach \y in {0, 0.2, 0.4, 0.6} {
+  \draw (-5.2*\xs+0.08,\y*\ys) -- (-5.2*\xs-0.08,\y*\ys) node[left] {$\y$};
+}
+\node[rotate=90] at (-6.6*\xs,0.3*\ys) {$I_i(\theta)$};
+
+% Persons: vertical lines
+\foreach \t in {\tA,\tB} {
+  \draw[dashed, semithick, person] (\t*\xs,0) -- (\t*\xs,{\ys*max(info(\t,\aone,\bone),info(\t,\atwo,\btwo))});
+}
+
+% Item information curves
+\draw[thick, itemone, domain=-5:5, samples=150, smooth]
+  plot ({\x*\xs}, {\ys*info(\x,\aone,\bone)});
+\draw[thick, itemtwo, domain=-5:5, samples=150, smooth]
+  plot ({\x*\xs}, {\ys*info(\x,\atwo,\btwo)});
+
+% Points where the persons meet the curves
+\foreach \t in {\tA,\tB} {
+  \fill[itemone] (\t*\xs,{\ys*info(\t,\aone,\bone)}) circle (1.6pt);
+  \fill[itemtwo] (\t*\xs,{\ys*info(\t,\atwo,\btwo)}) circle (1.6pt);
+}
+
+% Labels
+\node[itemtwotext, anchor=west] at (0.9*\xs,{0.45*\ys}) {Item 2 ($\alpha_2 = \atwo$)};
+\node[itemonetext, anchor=south west] at (-4.9*\xs,0.75) {Item 1 ($\alpha_1 = \aone$)};
+\node[persontext, below] at (\tA*\xs,-0.5) {C};
+\node[persontext, below] at (\tB*\xs,-0.5) {D};
+
+\end{tikzpicture}
+
+```
+
+Item information curves.
+:::
+
+The two items from @fig-2PL-expl-discr, with two persons far above the item difficulty.
+:::
+
+
+Note also that the ICCs of the two items are no longer parallel and cross at $\theta = 0$.
+Below this point, Item 1 is more likely to be answered with a 1, and above it, Item 2 is, so which item is the easier one depends on the person.
+This means that specific objectivity no longer holds in the 2PL, as we already saw in @fig-ICC_spec_obj_2PL.
 
 ::: {.callout-tip appearance="simple"}
 ## Mathematical Background
 
-We can also see the effect of $\alpha_i$ on the information in the mathematical formula for item information
+We can also see the effect of $\alpha_i$ in the formula for item information.
+With the same derivation as for the Rasch model (see @eq-fisherinfo), the information of a 2PL item contains the additional factor $\alpha_i^2$:
 
 $$\begin{aligned}
-I_i(\theta) &= \alpha_i^2 \cdot p(X_i = 1) \cdot p(X_i = 0)\\
-&= \alpha_i^2 \cdot \frac{\exp(\alpha_i(\theta - \beta_i))}{1 + \exp(\alpha_i(\theta - \beta_i))} \cdot \frac{1}{1 + \exp(\alpha_i(\theta - \beta_i))}
+I_i(\theta_n) &= \alpha_i^2 \cdot P(Y_{ni} = 1) \cdot P(Y_{ni} = 0)\\
+&= \alpha_i^2 \cdot \frac{\exp(\alpha_i(\theta_n - \beta_i))}{1 + \exp(\alpha_i(\theta_n - \beta_i))} \cdot \frac{1}{1 + \exp(\alpha_i(\theta_n - \beta_i))}
 \end{aligned}$$
 
-We can also see from this that, contrary to the Rasch model, the maximum item information can exceed 0.25.
-We know that the maximal item information is at the point of the item difficulty.
-Since the item difficulty is defined as the point on the $\theta$ scale where the probability of answering the item with a 1 is 50% we get for the point of the item difficulty:
+The formula also shows that, unlike in the Rasch model, the maximum item information can exceed 0.25.
+The information is highest at the item difficulty, where the probability of answering the item with a 1 is 50%:
 
-$$I_i(\theta = \beta_i) = \alpha_i^2 \cdot 0.5 \cdot 0.5 = \alpha_i^2 \cdot 0.25$$
+$$I_i(\theta_n = \beta_i) = \alpha_i^2 \cdot 0.5 \cdot 0.5 = \alpha_i^2 \cdot 0.25$$
 
-As we can see in the 2PL the 0.25 is additionally weighted by the squared item discrimination $\alpha_i^2$.
-Consequently, if $\alpha_i > 1$, then the maximal possible item information is greater than 0.25.
-Conversely, if $\alpha_i < 1$, then the maximal possible item information is smaller than 0.25.
+In the 2PL, the 0.25 is thus weighted by the squared discrimination $\alpha_i^2$.
+If $\alpha_i > 1$, the maximum item information is greater than 0.25, and if $\alpha_i < 1$, it is smaller.
 :::
 
-In summary, we learned that in the 2PL the item information now depends on two factors:
-
-1.  The distance of the person to the item difficulty ($\theta_n - \beta_i$)
-
-2.  the discrimination parameter $\alpha_i$ (the higher the discrimination, the higher the information around the item difficulty)
+In short, the information a 2PL item provides about a person depends on two things: how close the person is to the item difficulty, and how high the item's discrimination is.
 
 #### Test Information
 
-As in the Rasch model, the test information is simply the sum of item information over all items:
+As in the Rasch model, the test information is the sum of the item information over all items:
 
-$$I(\theta) = \sum_{i = 1}^II_i(\theta)$$
+$$I(\theta_n) = \sum_{i = 1}^I I_i(\theta_n)$$
 
 ::: {.callout-tip appearance="simple"}
 ## Mathematical Background
 
-Mathematically, the test information is based on Fisher's information [@fischerRaschModelsFoundations1995; @debelakIntroductionRaschModel2022, p. 51]:
+The test information is again based on Fisher information, the negative expected second derivative of the log-likelihood, as explained for the Rasch model (see @eq-fisherinfo).
+The only difference is that each item's information now contains its squared discrimination:
 
-$$I(\theta_n) = -E\left(\frac{\partial^2 \ln P(\mathbf{Y}_n = \mathbf{y}_n \mid \theta_n, \boldsymbol{\beta})}{\partial^2 \theta_n}\right)= \sum_{i=1}^{I} P(Y_{ni} = 1 \mid \theta_n, \beta_i) \cdot P(Y_{ni} = 0 \mid \theta_n, \beta_i)$$
+$$I(\theta_n) = \sum_{i=1}^{I} \alpha_i^2 \cdot P(Y_{ni} = 1 \mid \theta_n, \alpha_i, \beta_i) \cdot P(Y_{ni} = 0 \mid \theta_n, \alpha_i, \beta_i)$$
 
-Please note that some symbols in the equation are in bold, indicating that they represent vectors.
-This is because we are calculating the test information, meaning we want to consider the information across all items on the scale.
-Accordingly, for example, the vector $\mathbf{y}_n$ contains all of the item responses for person $n$, and the vector $\boldsymbol{\beta}$ contains the item difficulties for all items on the scale.
-
-From the $\partial^2$, we can see that this includes the second derivative of the log-likelihood.
-
-Simply put, the log-likelihood is the criterion we optimize during parameter estimation.
-You can think of it something like this: We define a model (e.g., the Rasch model or 2PL).
-This determines the form or structure, since the model must “adhere to” the model equation.
-However, the model equation consists of parameters that are variable.
-We can plug in different values here.
-This raises the question of which values we should use for our parameters to best fit the model to our observed data.
-One possible approach to finding this out is to simply plug in some arbitrary values for the parameters and see how well our model predicts the data with these parameters.
-Then we try out different parameter values until we find the best “settings” for the parameters to predict the data.
-Of course, this is a simplification of the actual estimation algorithms, but the exact procedure of parameter estimation is not covered in this tutorial.
-The point that's relevant here is that we need some kind of quantifiable measure of “how well the model can predict the data” so that our model knows whether the new parameter values are better or worse than the previous ones.
-This is exactly what we use the log-likelihood for, because the log-likelihood is, by definition, the logarithm of the probability of the observed data given certain parameter values.
-This allows us to establish a clearly definable criterion that an algorithm can optimize.
-Specifically, we can instruct the algorithm to try out different parameters until it finds the ones that maximize the log-likelihood.
-If this reminds you of the term “maximum likelihood,” you’re absolutely right.
-
-For simplicity’s sake, let’s imagine that our model has only one parameter that we’re trying to estimate.
-Then, for each possible parameter value, we could calculate the log-likelihood and create a plot (see @fig-expl-info-2PL).
-The x-axis would show the parameter values, and the y-axis would show the log-likelihood.
-We want the parameter value (x-value) that has the highest log-likelihood (y-value).
-Graphically speaking, we are looking for the peak of the graph.
-So, once we identify the maximum, we obtain an estimator for our parameter that best fits our data (given the model structure we provide).
-We now not only know our model structure but also have exact values for our model parameters ($\theta_n$ and $\beta_i$).
-
-![](03_irt_dich_files/figure-html/Explanation_Info_2PL.png){#fig-expl-info-2PL}
-
-But how does this all relate to the information and how does the second derivative come into play?
-Let's remember, information is a measure of measurement precision.
-Therefore, we could ask, how certain we are that the parameter values we estimated based on the log-likelihood are the best or true solution of the estimation problem?
-To answer this question we have to ask a different question: When is it easy to find the maximum value of the log-likelihood?
-It's easy to find the highest point when we have a distinct or pointed peak.
-If the peak is relatively broad and flat, there are many parameter values that can produce similarly high log-likelihood values but are not the optimal parameter values.
-So we want a sharp, clearly recognizable peak.
-We find this when the slope rises steeply before the maximum and drops steeply again after it.
-However, if the slope rises rather gently before the maximum and also drops rather gently afterward, then we end up with a broader peak.
-As we learned in school, the first derivative quantifies the slope of our log-likelihood function.
-This we can also see in @fig-expl-info-2PL .
-In the right plot we have a more peaked maximum and accordingly we see that the first derivative (red dashed line) is much steeper than in the plot on the left.
-Accordingly, the second derivative indicates the slope of the first derivative.
-This can be interpreted in terms of acceleration or curvature.
-The faster the slope of our log-likelihood function increases, the greater the differences in the first derivative between the x-values around the maximum, which means that the slope changes rapidly over a small range.
-This means we have a relatively high rate of change, which is reflected in large absolute values of the second derivative.
-If the log-likelihood rises slowly around the maximum, the situation is exactly the opposite, and the values of the second derivative are relatively small.
-Accordingly, we can use the second derivative to estimate how sharp the peak of our function is and, consequently, how confident we can be in our parameter estimate.
-Now it should also become clear why it makes sense for the formula for information to be based on the second derivative.
-
-[Please note, that this intuitive explanation is based on a lecture of @meiserBB2NeueEntwicklungen2025]{.mark}.
+Items with higher discriminations therefore contribute more to the test information.
 :::
 
 ::: {.callout-note appearance="simple"}
 ## Let's do it in R
 
-Here, too, we can essentially use the exact same code blocks as we did with the Rasch model.
-We just need to make sure to pass the 2PL model object to the functions instead of the Rasch model.
-
-To plot the information curve of a single item we can use the `itemplot()` function.
+The code is the same as for the Rasch model; we only pass the 2PL model object, `eco_2PL`, to the functions.
 
 ```{r}
-# plot item information curve of a specific item
+# Information curve of a single item
+itemplot(eco_2PL, item = 6, type = "info")
 
-itemplot(eco_2PL, 6, type='info')
+# Information curves of all items in a single panel
+plot(eco_2PL, type = "infotrace", theta_lim = c(-5, 5), facet_items = FALSE)
+
+# Information curves of all items, each in its own panel
+plot(eco_2PL, type = "infotrace", theta_lim = c(-5, 5), facet_items = TRUE)
+
+# Test information curve
+plot(eco_2PL, type = "info", theta_lim = c(-5, 5))
+
+# Test information curve with standard error
+plot(eco_2PL, type = "infoSE", theta_lim = c(-5, 5))
+
+# Information curve and ICC of a single item
+itemplot(eco_2PL, item = 6, type = "infotrace")
 ```
 
-To plot all item information curves at the same time, we can use the `plot()` function.
-
-```{r}
-# plot all item information curves in a single plot
-plot(eco_2PL, type="infotrace", theta_lim=c(-5,5), facet = FALSE)
-
-# plot all item information curves in a grid
-plot(eco_2PL, type="infotrace", theta_lim=c(-5,5), facet = TRUE)
-```
-
-To plot the test information curve we can also use the `plot()` function.
-
-```{r}
-# plot test information curve
-plot(eco_2PL, type="info")
-```
-
-We can also combine different types of information.
-To do this, we can look at the various options offered by `type`.
-For example, we can use “infoSE” to plot both the information curve and the standard error, or use “infotrace” to plot both the information and the ICC.
-
-```{r}
-# plot test information curve with SE
-plot(eco_2PL, type="infoSE")
-
-# plot item information curve of a specific item together with ICC
-itemplot(eco_2PL,6, type='infotrace')
-```
+As with the Rasch model, note that `"infotrace"` shows the information curves of all items in `plot()`, but the information curve and the ICC of a single item in `itemplot()`.
 :::
 
-### Model Comparison
+### Absolute and relative model fit
+#### Absolute model fit
+
+#### Relative model fit (model comparison)
 
 We've now looked at two models: the Rasch model and the 2PL model.
 But how do I know which model to choose?
@@ -3010,7 +3171,7 @@ Therefore, the total score $t$ is a sufficient statistic.
 
 In the main text, we saw that the 2PL and the CFA are the same model, with $\alpha_i = \lambda_i$ and $\beta_i = \tau_i/\lambda_i$.
 The parameters reported by CFA software are usually not equal to the IRT parameters, however, because the software differs in three respects: the metric of the latent variable, the standardization of the latent response, and the link function.
-This appendix shows how to convert the parameters in each case and then compares the loadings from `lavaan` and `mirt` for our data.
+This appendix shows how to convert the parameters in each case and then compares the loadings from `lavaan` and `mirt` for our data.  As in the main text, we follow @hoffmanLatentTraitMeasurement2024.
 
 #### Different metrics of the latent variable
 
@@ -3048,7 +3209,7 @@ In the example below, we avoid this step by standardizing the latent variable in
 #### Different link functions and parameterizations
 
 A CFA for dichotomous responses is usually formulated with a latent response.
-We assume that behind the observed dichotomous response $Y_{ni}$ there is a continuous latent response tendency $y_{ni}^*$ [@kamataNoteRelationFactor2008].
+We assume that behind the observed dichotomous response $Y_{ni}$ there is a continuous latent response tendency $y_{ni}^*$ [@muthenGeneralStructuralEquation1984; @kamataNoteRelationFactor2008].
 We observe a 1 when $y_{ni}^*$ exceeds a threshold $\tau_i$, and a 0 otherwise:
 
 $$Y_{ni} = \begin{cases} 
